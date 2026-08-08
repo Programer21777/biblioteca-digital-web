@@ -1,6 +1,6 @@
 # Biblioteca Digital Web
 
-Proyecto integrador desarrollado con Django, SQLite y Django REST Framework. Incluye catálogo protegido, autenticación personalizada, panel de administración, CRUD REST de libros, préstamos, devoluciones, validaciones, historial y reportes.
+Proyecto desarrollado con Django, SQLite y Django REST Framework. Incluye catálogo protegido, autenticación personalizada, panel de administración, CRUD REST de libros, préstamos, devoluciones, validaciones, historial y reportes.
 
 ## Instalación y ejecución
 
@@ -60,19 +60,3 @@ Importar en Postman:
 
 - `postman/Biblioteca_Digital.postman_collection.json`
 - `postman/Biblioteca_Local.postman_environment.json`
-
-Seleccionar el entorno **Biblioteca Local**, comprobar que Django esté ejecutándose y pulsar **Run collection**.
-
-## Guion breve de exposición
-
-1. Explicar el objetivo: catálogo confiable, acceso seguro y operaciones trazables.
-2. Intentar abrir `/libros/` sin sesión para demostrar el bloqueo.
-3. Iniciar sesión, mostrar la tabla y cerrar sesión.
-4. Mostrar en `/admin/` los libros y usuarios cargados.
-5. Ejecutar en Postman GET, POST, PATCH y DELETE sobre `/api/libros/`.
-6. Registrar préstamo y devolución; consultar disponibles, activos, historial y reporte.
-7. Cerrar con las validaciones, pruebas y retos resueltos.
-
-## Entregables
-
-La carpeta `entrega` contiene el ZIP del código, la base SQLite, el PDF, la presentación y los archivos de Postman. El PDF indica qué capturas conviene repetir dentro de las aplicaciones de escritorio Postman y DBeaver si el instrumento de evaluación exige que se vea literalmente su interfaz.
