@@ -1,0 +1,164 @@
+{
+  "info": {
+    "_postman_id": "f26ba4ab-d126-4b83-9654-biblioteca-digital",
+    "name": "Biblioteca Digital - Demostracion completa",
+    "description": "Flujo feliz y validaciones de la API Django. Ejecuta primero: python manage.py migrate && python manage.py cargar_demo_biblioteca",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {"key": "base_url", "value": "http://127.0.0.1:8000"},
+    {"key": "sufijo", "value": ""},
+    {"key": "libro_id", "value": ""},
+    {"key": "usuario_id", "value": ""},
+    {"key": "prestamo_id", "value": ""},
+    {"key": "crud_libro_id", "value": ""}
+  ],
+  "item": [
+    {
+      "name": "1. Flujo principal",
+      "item": [
+        {
+          "name": "01 - Ver estado de la API",
+          "request": {"method": "GET", "header": [], "url": {"raw": "{{base_url}}/api/", "host": ["{{base_url}}"], "path": ["api", ""]}},
+          "event": [{"listen": "test", "script": {"exec": ["pm.test('API disponible', () => pm.response.to.have.status(200));", "pm.test('Identifica el sistema', () => pm.expect(pm.response.json().sistema).to.eql('Biblioteca Digital'));"], "type": "text/javascript"}}]
+        },
+        {
+          "name": "02 - Registrar libro",
+          "event": [
+            {"listen": "prerequest", "script": {"exec": ["pm.collectionVariables.set('sufijo', Date.now().toString());"], "type": "text/javascript"}},
+            {"listen": "test", "script": {"exec": ["pm.test('Libro creado', () => pm.response.to.have.status(201));", "const json = pm.response.json();", "if (json.id) pm.collectionVariables.set('libro_id', json.id);"], "type": "text/javascript"}}
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "body": {"mode": "raw", "raw": "{\n  \"isbn\": \"978DEMO{{sufijo}}\",\n  \"titulo\": \"Algoritmos para la demostracion\",\n  \"autor\": \"Equipo Biblioteca\",\n  \"categoria\": \"Programacion\",\n  \"ejemplares_total\": 1\n}"},
+            "url": {"raw": "{{base_url}}/api/libros/", "host": ["{{base_url}}"], "path": ["api", "libros", ""]}
+          }
+        },
+        {
+          "name": "03 - Intentar ISBN duplicado",
+          "event": [{"listen": "test", "script": {"exec": ["pm.test('Duplicado rechazado', () => pm.response.to.have.status(400));"], "type": "text/javascript"}}],
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "body": {"mode": "raw", "raw": "{\n  \"isbn\": \"978DEMO{{sufijo}}\",\n  \"titulo\": \"Libro duplicado\",\n  \"autor\": \"Otro autor\"\n}"},
+            "url": {"raw": "{{base_url}}/api/libros/", "host": ["{{base_url}}"], "path": ["api", "libros", ""]}
+          }
+        },
+        {
+          "name": "04 - Registrar usuario",
+          "event": [{"listen": "test", "script": {"exec": ["pm.test('Usuario creado', () => pm.response.to.have.status(201));", "const json = pm.response.json();", "if (json.usuario) pm.collectionVariables.set('usuario_id', json.usuario.id);"], "type": "text/javascript"}}],
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "body": {"mode": "raw", "raw": "{\n  \"nombre\": \"Usuario de demostracion\",\n  \"correo\": \"demo{{sufijo}}@biblioteca.test\",\n  \"tipo\": \"Estudiante\"\n}"},
+            "url": {"raw": "{{base_url}}/api/usuarios/", "host": ["{{base_url}}"], "path": ["api", "usuarios", ""]}
+          }
+        },
+        {
+          "name": "05 - Intentar usuario duplicado",
+          "event": [{"listen": "test", "script": {"exec": ["pm.test('Duplicado rechazado', () => pm.response.to.have.status(409));"], "type": "text/javascript"}}],
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "body": {"mode": "raw", "raw": "{\n  \"nombre\": \"Usuario duplicado\",\n  \"correo\": \"demo{{sufijo}}@biblioteca.test\",\n  \"tipo\": \"Docente\"\n}"},
+            "url": {"raw": "{{base_url}}/api/usuarios/", "host": ["{{base_url}}"], "path": ["api", "usuarios", ""]}
+          }
+        },
+        {
+          "name": "06 - Registrar prestamo",
+          "event": [{"listen": "test", "script": {"exec": ["pm.test('Prestamo creado', () => pm.response.to.have.status(201));", "const json = pm.response.json();", "if (json.prestamo) pm.collectionVariables.set('prestamo_id', json.prestamo.id);"], "type": "text/javascript"}}],
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "body": {"mode": "raw", "raw": "{\n  \"usuario_id\": {{usuario_id}},\n  \"libro_id\": {{libro_id}},\n  \"dias\": 14\n}"},
+            "url": {"raw": "{{base_url}}/api/prestamos/", "host": ["{{base_url}}"], "path": ["api", "prestamos", ""]}
+          }
+        },
+        {
+          "name": "07 - Ver libros disponibles",
+          "event": [{"listen": "test", "script": {"exec": ["pm.test('Listado disponible', () => pm.response.to.have.status(200));", "const ids = pm.response.json().resultados.map(x => x.id);", "pm.test('El ejemplar prestado no aparece', () => pm.expect(ids).not.to.include(Number(pm.collectionVariables.get('libro_id'))));"], "type": "text/javascript"}}],
+          "request": {"method": "GET", "header": [], "url": {"raw": "{{base_url}}/api/libros/disponibles/", "host": ["{{base_url}}"], "path": ["api", "libros", "disponibles", ""]}}
+        },
+        {
+          "name": "08 - Registrar devolucion",
+          "event": [{"listen": "test", "script": {"exec": ["pm.test('Devolucion registrada', () => pm.response.to.have.status(200));", "pm.test('Estado devuelto', () => pm.expect(pm.response.json().prestamo.estado).to.eql('devuelto'));"], "type": "text/javascript"}}],
+          "request": {"method": "POST", "header": [{"key": "Content-Type", "value": "application/json"}], "body": {"mode": "raw", "raw": "{}"}, "url": {"raw": "{{base_url}}/api/prestamos/{{prestamo_id}}/devolver/", "host": ["{{base_url}}"], "path": ["api", "prestamos", "{{prestamo_id}}", "devolver", ""]}}
+        },
+        {
+          "name": "09 - Ver usuarios activos",
+          "request": {"method": "GET", "header": [], "url": {"raw": "{{base_url}}/api/usuarios/activos/", "host": ["{{base_url}}"], "path": ["api", "usuarios", "activos", ""]}}
+        },
+        {
+          "name": "10 - Ver historial de transacciones",
+          "request": {"method": "GET", "header": [], "url": {"raw": "{{base_url}}/api/transacciones/", "host": ["{{base_url}}"], "path": ["api", "transacciones", ""]}}
+        },
+        {
+          "name": "11 - Generar reporte resumen",
+          "event": [{"listen": "test", "script": {"exec": ["pm.test('Reporte generado', () => pm.response.to.have.status(200));", "pm.test('Incluye indicadores', () => pm.expect(pm.response.json().resumen).to.have.property('transacciones_totales'));"], "type": "text/javascript"}}],
+          "request": {"method": "GET", "header": [], "url": {"raw": "{{base_url}}/api/reportes/resumen/", "host": ["{{base_url}}"], "path": ["api", "reportes", "resumen", ""]}}
+        }
+      ]
+    },
+    {
+      "name": "2. Reglas de negocio",
+      "item": [
+        {
+          "name": "12 - Rechazar libro sin disponibilidad",
+          "event": [{"listen": "test", "script": {"exec": ["pm.test('Sin disponibilidad = conflicto', () => pm.response.to.have.status(409));"], "type": "text/javascript"}}],
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "body": {"mode": "raw", "raw": "{\n  \"usuario_correo\": \"ana.torres@biblioteca.test\",\n  \"libro_isbn\": \"9786070001003\"\n}"},
+            "url": {"raw": "{{base_url}}/api/prestamos/", "host": ["{{base_url}}"], "path": ["api", "prestamos", ""]}
+          }
+        },
+        {
+          "name": "13 - Rechazar cuarto prestamo",
+          "event": [{"listen": "test", "script": {"exec": ["pm.test('Limite = conflicto', () => pm.response.to.have.status(409));", "pm.test('Explica el limite', () => pm.expect(JSON.stringify(pm.response.json())).to.include('limite'));"], "type": "text/javascript"}}],
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "body": {"mode": "raw", "raw": "{\n  \"usuario_correo\": \"mariana.lopez@biblioteca.test\",\n  \"libro_isbn\": \"9786070001005\"\n}"},
+            "url": {"raw": "{{base_url}}/api/prestamos/", "host": ["{{base_url}}"], "path": ["api", "prestamos", ""]}
+          }
+        },
+        {
+          "name": "14 - Rechazar usuario inactivo",
+          "event": [{"listen": "test", "script": {"exec": ["pm.test('Usuario inactivo = conflicto', () => pm.response.to.have.status(409));"], "type": "text/javascript"}}],
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "body": {"mode": "raw", "raw": "{\n  \"usuario_correo\": \"pedro.ramos@biblioteca.test\",\n  \"libro_isbn\": \"9786070001005\"\n}"},
+            "url": {"raw": "{{base_url}}/api/prestamos/", "host": ["{{base_url}}"], "path": ["api", "prestamos", ""]}
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. CRUD de Libro con DRF",
+      "item": [
+        {
+          "name": "15 - POST crear libro CRUD",
+          "event": [{"listen": "test", "script": {"exec": ["pm.test('POST = 201', () => pm.response.to.have.status(201));", "const json=pm.response.json(); if(json.id) pm.collectionVariables.set('crud_libro_id', json.id);"], "type": "text/javascript"}}],
+          "request": {"method": "POST", "header": [{"key": "Content-Type", "value": "application/json"}], "body": {"mode": "raw", "raw": "{\n  \"titulo\": \"Libro temporal CRUD\",\n  \"autor\": \"Postman\",\n  \"isbn\": \"CRUD{{sufijo}}\",\n  \"disponible\": true,\n  \"ejemplares_total\": 1\n}"}, "url": {"raw": "{{base_url}}/api/libros/", "host": ["{{base_url}}"], "path": ["api", "libros", ""]}}
+        },
+        {
+          "name": "16 - GET consultar libro CRUD",
+          "event": [{"listen": "test", "script": {"exec": ["pm.test('GET = 200', () => pm.response.to.have.status(200));"], "type": "text/javascript"}}],
+          "request": {"method": "GET", "header": [], "url": {"raw": "{{base_url}}/api/libros/{{crud_libro_id}}/", "host": ["{{base_url}}"], "path": ["api", "libros", "{{crud_libro_id}}", ""]}}
+        },
+        {
+          "name": "17 - PATCH marcar como prestado",
+          "event": [{"listen": "test", "script": {"exec": ["pm.test('PATCH = 200', () => pm.response.to.have.status(200));", "pm.test('Disponible cambia a false', () => pm.expect(pm.response.json().disponible).to.eql(false));"], "type": "text/javascript"}}],
+          "request": {"method": "PATCH", "header": [{"key": "Content-Type", "value": "application/json"}], "body": {"mode": "raw", "raw": "{\n  \"disponible\": false\n}"}, "url": {"raw": "{{base_url}}/api/libros/{{crud_libro_id}}/", "host": ["{{base_url}}"], "path": ["api", "libros", "{{crud_libro_id}}", ""]}}
+        },
+        {
+          "name": "18 - DELETE borrar libro CRUD",
+          "event": [{"listen": "test", "script": {"exec": ["pm.test('DELETE = 204', () => pm.response.to.have.status(204));"], "type": "text/javascript"}}],
+          "request": {"method": "DELETE", "header": [], "url": {"raw": "{{base_url}}/api/libros/{{crud_libro_id}}/", "host": ["{{base_url}}"], "path": ["api", "libros", "{{crud_libro_id}}", ""]}}
+        }
+      ]
+    }
+  ]
+}

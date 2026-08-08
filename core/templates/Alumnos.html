@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Sesión 9 - Base de Datos Dinámica</title>
+</head>
+<body style="font-family: Arial, sans-serif; padding: 30px; background-color: #f7fafc;">
+
+    <h1 style="color: #1f4e79;">Sesión 9 - Base de Datos Dinámica</h1>
+
+    <h2 style="color: #2b6cb0;">Lista de Estudiantes Activos</h2>
+
+    <ul>
+        {% for alumno in activos %}
+            <li style="margin-bottom: 8px;">
+                <strong>{{ alumno.nombre }}</strong>
+                (Matrícula: {{ alumno.matricula }}) -
+                Grupo: <u>{{ alumno.grupo.nombre }}</u>
+            </li>
+        {% empty %}
+            <li>No existen registros de estudiantes activos en el sistema.</li>
+        {% endfor %}
+    </ul>
+
+    <hr>
+
+    <h2>Todos los estudiantes registrados</h2>
+
+    <ul>
+        {% for alumno in todos %}
+            <li>
+                {{ alumno.nombre }} -
+                {{ alumno.matricula }} -
+                {{ alumno.grupo.nombre }} -
+                {% if alumno.activo %}
+                    Activo
+                {% else %}
+                    Inactivo
+                {% endif %}
+            </li>
+        {% endfor %}
+    </ul>
+
+    <br>
+    <a href="/">Regresar al inicio</a>
+
+</body>
+</html>

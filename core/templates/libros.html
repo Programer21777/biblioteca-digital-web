@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Catálogo - Biblioteca Digital</title>
+    <style>
+        :root{--ink:#102a43;--muted:#627d98;--line:#d9e2ec;--blue:#1273de;--green:#11845b;--red:#b42318}*{box-sizing:border-box}
+        body{margin:0;font-family:Segoe UI,Arial,sans-serif;color:var(--ink);background:#f7fafc}nav{display:flex;justify-content:space-between;align-items:center;padding:16px max(5vw,28px);background:#0b2545;color:#fff}.brand{font-weight:800;font-size:1.1rem}nav div{display:flex;align-items:center;gap:18px}nav a{color:#ccecff;text-decoration:none}
+        button{border:1px solid #fff;background:transparent;color:#fff;padding:8px 12px;font-weight:700;cursor:pointer}main{width:min(1120px,90vw);margin:38px auto 70px}h1{font-size:clamp(2rem,5vw,3.6rem);margin:0 0 8px;letter-spacing:-.03em}p{color:var(--muted)}
+        .toolbar{display:flex;justify-content:space-between;align-items:center;gap:18px;margin:26px 0 16px}.search{width:min(420px,100%);padding:12px 14px;border:1px solid #bcccdc;font:inherit;background:#fff}.count{font-weight:700}
+        .table-wrap{overflow:auto;background:#fff;border:1px solid var(--line)}table{width:100%;border-collapse:collapse;min-width:720px}th,td{text-align:left;border-bottom:1px solid var(--line);padding:15px 16px}th{background:#eaf2f8;color:#486581;text-transform:uppercase;font-size:.76rem;letter-spacing:.06em}tr:last-child td{border-bottom:0}tr:hover td{background:#f5fbff}
+        .si{color:var(--green);font-weight:800}.no{color:var(--red);font-weight:800}.empty{text-align:center;color:var(--muted);padding:32px}footer{margin-top:18px;color:var(--muted);font-size:.9rem}
+    </style>
+</head>
+<body>
+<nav>
+    <span class="brand">Biblioteca Digital</span>
+    <div><span>Sesión: {{ request.user.username }}</span><a href="{% url 'panel' %}">Panel</a><form method="post" action="{% url 'logout' %}">{% csrf_token %}<button type="submit">Cerrar sesión</button></form></div>
+</nav>
+<main>
+    <h1>Catálogo de libros</h1>
+    <p>Consulta los registros creados con el ORM de Django y almacenados en SQLite.</p>
+    <div class="toolbar">
+        <input class="search" id="busqueda" placeholder="Buscar por título, autor o ISBN..." aria-label="Buscar libros">
+        <span class="count"><span id="visibles">{{ libros|length }}</span> de {{ libros|length }} libros</span>
+    </div>
+    <div class="table-wrap">
+        <table id="tabla-libros">
+            <thead><tr><th>Título</th><th>Autor</th><th>ISBN</th><th>Disponibilidad</th><th>Ejemplares</th></tr></thead>
+            <tbody>
+            {% for libro in libros %}
+                <tr><td><strong>{{ libro.titulo }}</strong></td><td>{{ libro.autor }}</td><td>{{ libro.isbn }}</td><td>{% if libro.disponible %}<span class="si">Disponible</span>{% else %}<span class="no">Prestado</span>{% endif %}</td><td>{{ libro.ejemplares_disponibles }} / {{ libro.ejemplares_total }}</td></tr>
+            {% empty %}<tr><td colspan="5" class="empty">No hay libros registrados.</td></tr>{% endfor %}
+            </tbody>
+        </table>
+    </div>
+    <footer>Tabla protegida con <code>@login_required</code>. La búsqueda funciona en el navegador sin recargar la página.</footer>
+</main>
+<script>
+const input=document.getElementById('busqueda'); const filas=[...document.querySelectorAll('#tabla-libros tbody tr')];
+input.addEventListener('input',()=>{const q=input.value.toLowerCase().trim();let n=0;filas.forEach(f=>{const ok=f.textContent.toLowerCase().includes(q);f.style.display=ok?'':'none';if(ok)n++;});document.getElementById('visibles').textContent=n;});
+</script>
+</body>
+</html>

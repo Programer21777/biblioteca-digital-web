@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Guía Práctica - Sesión 9</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f6f8;
+            margin: 0;
+            padding: 0;
+            color: #222;
+        }
+
+        .contenedor {
+            width: 85%;
+            margin: 30px auto;
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.15);
+        }
+
+        h1 {
+            color: #1f4e79;
+            text-align: center;
+        }
+
+        h2 {
+            color: #2b6cb0;
+            border-bottom: 2px solid #d9e2ec;
+            padding-bottom: 5px;
+        }
+
+        .subtitulo {
+            text-align: center;
+            font-size: 18px;
+            margin-bottom: 30px;
+        }
+
+        .bloque {
+            margin-bottom: 25px;
+            line-height: 1.6;
+        }
+
+        .codigo {
+            background-color: #111827;
+            color: #e5e7eb;
+            padding: 15px;
+            border-radius: 8px;
+            white-space: pre-wrap;
+            font-family: Consolas, monospace;
+            overflow-x: auto;
+        }
+
+        .tarjetas {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .tarjeta {
+            background: #e8f1ff;
+            border-left: 5px solid #2b6cb0;
+            padding: 15px;
+            width: 220px;
+            border-radius: 8px;
+        }
+
+        .tarjeta strong {
+            font-size: 24px;
+            color: #1f4e79;
+        }
+
+        a {
+            color: #2b6cb0;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+<div class="contenedor">
+    <h1>Guía Práctica - Sesión 9</h1>
+
+    <p class="subtitulo">
+        Persistencia con el ORM de Django y SQLite <br>
+        Desarrollo Backend I • CESUN Universidad • Ciclo Escolar 2026
+    </p>
+
+    <div class="bloque">
+        <h2>1. Arquitectura de Datos y Conexión de Base de Datos</h2>
+        <p>
+            Django incluye por defecto integración con SQLite, lo que permite trabajar con una base de datos
+            sin configurar servidores externos. La configuración se encuentra en el archivo
+            <strong>config/settings.py</strong>.
+        </p>
+
+        <div class="codigo">DATABASES = {
+    'default': {
+        'ENGINE': 'django.db.backends.sqlite3',
+        'NAME': BASE_DIR / 'db.sqlite3',
+    }
+}</div>
+    </div>
+
+    <div class="bloque">
+        <h2>2. Definición del Modelo de Datos</h2>
+        <p>
+            En lugar de crear tablas directamente con SQL, Django permite definir modelos usando clases de Python.
+            En esta práctica se creó una relación de uno a muchos, donde un grupo puede tener varios estudiantes.
+        </p>
+    </div>
+
+    <div class="bloque">
+        <h2>3. Migraciones</h2>
+        <p>
+            Las migraciones permiten sincronizar los modelos de Python con la base de datos SQLite.
+            Para aplicarlas se usan los siguientes comandos:
+        </p>
+
+        <div class="codigo">py manage.py makemigrations
+py manage.py migrate</div>
+    </div>
+
+    <div class="bloque">
+        <h2>4. Panel de Administración</h2>
+        <p>
+            Los modelos Grupo y Estudiante se registraron en <strong>core/admin.py</strong> para poder administrarlos
+            desde el panel nativo de Django.
+        </p>
+
+        <div class="codigo">from django.contrib import admin
+from .models import Grupo, Estudiante
+
+admin.site.register(Grupo)
+admin.site.register(Estudiante)</div>
+    </div>
+
+    <div class="bloque">
+        <h2>5. Datos dinámicos obtenidos con ORM</h2>
+        <p>
+            Los siguientes valores se obtienen directamente desde la base de datos usando consultas del ORM de Django.
+        </p>
+
+        <div class="tarjetas">
+            <div class="tarjeta">
+                <p>Grupos registrados</p>
+                <strong>2</strong>
+            </div>
+
+            <div class="tarjeta">
+                <p>Estudiantes registrados</p>
+                <strong>7</strong>
+            </div>
+
+            <div class="tarjeta">
+                <p>Estudiantes activos</p>
+                <strong>7</strong>
+            </div>
+
+            <div class="tarjeta">
+                <p>Estudiantes inactivos</p>
+                <strong>0</strong>
+            </div>
+        </div>
+    </div>
+
+    <div class="bloque">
+        <h2>6. Operaciones matemáticas integradas al diccionario</h2>
+        <p>
+            Además de consultar datos, se realizaron operaciones matemáticas en <strong>views.py</strong>
+            y se enviaron al archivo HTML mediante un diccionario.
+        </p>
+
+        <ul>
+            <li>Suma de grupos y estudiantes: <strong>9</strong></li>
+            <li>Diferencia entre estudiantes totales y activos: <strong>0</strong></li>
+            <li>Multiplicación de grupos por estudiantes: <strong>14</strong></li>
+        </ul>
+    </div>
+
+    <div class="bloque">
+        <h2>7. Renderizado dinámico</h2>
+        <p>
+            La información se muestra en la plantilla usando variables de Django. 
+            Por ejemplo, el total de estudiantes registrados es:
+            <strong>7</strong>,
+            y los estudiantes activos son:
+            <strong>7</strong>.
+        </p>
+
+        <p>
+            En el archivo HTML las variables se escriben con la sintaxis:
+            <code>&#123;&#123; total_estudiantes &#125;&#125;</code>
+            y
+            <code>&#123;&#123; estudiantes_activos &#125;&#125;</code>.
+        </p>
+
+        <p>
+            También se creó una segunda página para mostrar la lista de estudiantes activos:
+            <a href="/alumnos/">Ver lista de alumnos activos</a>
+        </p>
+    </div>
+
+    <div class="bloque">
+        <h2>8. Auditoría con DBeaver</h2>
+        <p>
+            El archivo <strong>db.sqlite3</strong> puede abrirse desde DBeaver usando una conexión SQLite.
+            Ahí se pueden revisar físicamente las tablas creadas por Django, como
+            <strong>core_grupo</strong> y <strong>core_estudiante</strong>.
+        </p>
+    </div>
+</div>
+
+</body>
+</html>

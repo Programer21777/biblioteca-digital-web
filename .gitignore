@@ -1,0 +1,23 @@
+__pycache__/
+*.py[cod]
+*.log
+.env
+.venv/
+venv/
+.idea/
+.vscode/
+db.sqlite3
+*.sqlite3
+
+# Archivos de trabajo y renderizados locales
+tmp/
+output/
+entrega/
+
+# Archivos antiguos conservados en la carpeta local, pero ajenos al proyecto activo
+ConfigUrls.py
+CoreAdmin.py
+CoreModels.py
+CoreViews.py
+index.html
+ORM.html
