@@ -19,5 +19,5 @@ ConfigUrls.py
 CoreAdmin.py
 CoreModels.py
 CoreViews.py
-index.html
-ORM.html
+/index.html
+/ORM.html
